@@ -3,25 +3,9 @@ layout: default
 title: Home
 ---
 
-<nav class="main-navigation">
-
-    <a href="{{ site.baseurl }}/">
-        Home
-    </a>
-
-    <a href="{{ site.baseurl }}/about/">
-        About
-    </a>
-
-    <a href="{{ site.baseurl }}/gallery/">
-        Gallery
-    </a>
-
-    <a href="{{ site.baseurl }}/contact/">
-        Contact
-    </a>
-
-</nav>
+<a href="{{ '/about/' | relative_url }}">
+    About Me
+</a>
 # Welcome to My Website
 
 Hi! I'm Emily.

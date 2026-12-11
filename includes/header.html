@@ -1,0 +1,30 @@
+
+<nav class="main-navigation">
+    <a href="{{ '/' | relative_url }}">Home</a>
+
+    <a href="{{ '/about/' | relative_url }}">About</a>
+
+    <a href="{{ '/gallery/' | relative_url }}">Gallery</a>
+
+    <a href="{{ '/contact/' | relative_url }}">Contact</a>
+</nav>
+
+<style>
+.main-navigation {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    padding: 20px;
+    flex-wrap: wrap;
+}
+
+.main-navigation a {
+    text-decoration: none;
+    color: inherit;
+    font-weight: 600;
+}
+
+.main-navigation a:hover {
+    text-decoration: underline;
+}
+</style>
