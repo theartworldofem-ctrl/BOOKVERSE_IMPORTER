@@ -11,7 +11,7 @@ This is my GitHub Pages website.
 
 ## About Me
 
-I'm interested in technology, design, and building cool projects.
+I'm interested in art, interior design, and any creative outlet. 
 
 ## My Projects
 
