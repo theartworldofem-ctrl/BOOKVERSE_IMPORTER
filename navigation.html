@@ -1,2 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
 
-baseurl: "/The-Art-World-of-Em"
+<style>
+
+/* Dropdown positioning */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* Dropdown menu */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 180px;
+    background-color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    border-radius: 8px;
+    z-index: 1000;
+}
+
+/* Dropdown links */
+.dropdown-content a {
+    display: block;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: black;
+    white-space: nowrap;
+}
+
+/* Hover effect */
+.dropdown-content a:hover {
+    background-color: #f2f2f2;
+}
+
+/* Show dropdown */
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+</style>
+
+
+<head>
+
+<body>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+
+    <div class="dropdown">
+        <a href="bookguides.html">Book Guides</a>
+        <div class="dropdown-content">
+            <a href="maassverse.html">Maassverse</a>
+            <a href="acotar.html">ACOTAR</a>
+            <a href="crescent-city.html">Crescent City</a>
+            <a href="throne-of-glass.html">Throne of Glass</a>
+        </div>
+    </div>
+
+    <a href="contact.html">Contact</a>
+</nav>
+
+
+</body>
