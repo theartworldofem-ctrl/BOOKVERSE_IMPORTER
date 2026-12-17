@@ -18,13 +18,14 @@ BASE_DIR = Path(__file__).resolve().parent
 
 CSV_FILE = BASE_DIR / "acotar_mapped_preview.csv"
 
-SPREADSHEET_ID = "PASTE_YOUR_SPREADSHEET_ID_HERE"
+SPREADSHEET_ID = "1_HoY0r1ipBtTazZeEJ_NI4R8h5C0JRWaW6AIEr6bUA4"
 SHEET_NAME = "Characters"
 
 # Keep True until you have reviewed the preview!
-DRY_RUN = True
+DRY_RUN = False
 
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
+OVERWRITE_EXISTING = True
 
 # These columns are never imported or changed.
 SKIP_COLUMNS = {
@@ -39,7 +40,9 @@ NEW_COLUMNS = [
     "Aliases",
     "Trivia",
     "Wiki URL",
-    "Book Appearances"
+    "Book Appearances",
+    "Status",
+    "Other Infobox Information"
 ]
 
 
@@ -98,6 +101,15 @@ with open(CSV_FILE, "r", encoding="utf-8-sig", newline="") as file:
 print(f"Loaded {len(wiki_characters)} wiki characters.")
 
 
+print("\nFIRST 30 WIKI ENTRIES:")
+
+for character in wiki_characters[:30]:
+    print(character.get("Character Name"))
+
+print("\nCSV HEADERS:")
+
+for header in wiki_characters[0].keys():
+    print("-", header)
 # ---------------------------------
 # CONNECT TO GOOGLE SHEETS
 # ---------------------------------
@@ -116,6 +128,18 @@ if not sheet_data:
 
 headers = sheet_data[0]
 existing_rows = sheet_data[1:]
+
+
+
+print("\nCOLUMN POSITION CHECK:")
+
+for index, header in enumerate(headers):
+    if normalize(header) in {
+        normalize("Character Name"),
+        normalize("Species"),
+        normalize("Powers")
+    }:
+        print(f"Index {index}: {header}")
 
 # Keep the actual existing header text, including trailing spaces.
 header_lookup = {
@@ -144,6 +168,24 @@ for row_number, row in enumerate(existing_rows, start=2):
             character_lookup[name] = (row_number, row)
 
 
+print("\nPELIA SHEET ROW CHECK:")
+
+for name in ["pelias", "theia", "thesan"]:
+    if name in character_lookup:
+        row_number, row = character_lookup[name]
+
+        print(f"\n{name.title()} (row {row_number}):")
+
+        for column in ["Character Name", "Species", "Powers"]:
+            index = header_lookup[normalize(column)]
+
+            value = row[index] if index < len(row) else ""
+
+            print(f"{column}: {value}")
+
+
+
+
 # ---------------------------------
 # PREPARE MAPPING
 # ---------------------------------
@@ -154,6 +196,7 @@ new_rows = []
 matched = 0
 appended = 0
 filled_cells = 0
+overwritten_cells = 0
 
 for character in wiki_characters:
 
@@ -189,8 +232,33 @@ for character in wiki_characters:
                 else ""
             )
 
-            # Only fill blank cells.
-            if not str(current_value).strip():
+
+
+
+
+
+            # check if google sheets match wiki imported csv fields
+            if normalize(csv_header) == normalize("Hair Color"):
+                            print(
+                                f"{name}: "
+                                f"Existing = {current_value} | "
+                                f"Wiki = {value}"
+                            )
+
+
+
+
+
+
+
+
+            # Decide whether to update this cell.
+            should_update = (
+                not str(current_value).strip()
+                or OVERWRITE_EXISTING
+            )
+
+            if should_update:
                 cell = (
                     f"{SHEET_NAME}!"
                     f"{column_letter(target_index + 1)}{row_number}"
@@ -201,8 +269,10 @@ for character in wiki_characters:
                     "values": [[value]]
                 })
 
-                filled_cells += 1
-
+                if str(current_value).strip():
+                    overwritten_cells += 1
+                else:
+                    filled_cells += 1
     else:
         # Character does not exist: prepare a new row.
         new_row = [""] * len(new_headers)
@@ -234,7 +304,10 @@ print(f"Wiki characters: {len(wiki_characters)}")
 print(f"Matched existing characters: {matched}")
 print(f"New characters to append: {appended}")
 print(f"Blank cells to fill: {filled_cells}")
-
+if OVERWRITE_EXISTING:
+    print("Existing nonblank cells WILL be overwritten when wiki data is available.")
+else:
+    print("Existing nonblank cells will be preserved.")
 print("\nNew columns to add:")
 
 for column in new_headers[len(headers):]:
