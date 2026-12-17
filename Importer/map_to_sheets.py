@@ -12,7 +12,12 @@ from google.auth.transport.requests import Request
 # SETTINGS
 # ---------------------------------
 
-CSV_FILE = "acotar_preview.csv"
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+
+CSV_FILE = BASE_DIR / "acotar_mapped_preview.csv"
+
 SPREADSHEET_ID = "PASTE_YOUR_SPREADSHEET_ID_HERE"
 SHEET_NAME = "Characters"
 
@@ -55,8 +60,9 @@ def get_service():
             credentials.refresh(Request())
         else:
             flow = InstalledAppFlow.from_client_secrets_file(
-                "credentials.json", SCOPES
-            )
+    str(BASE_DIR / "credentials.json"),
+    SCOPES
+                )
             credentials = flow.run_local_server(port=0)
 
         with open("token.json", "w") as token:
