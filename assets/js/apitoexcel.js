@@ -1,15 +1,20 @@
 
 // Google Sheets information
-const SPREADSHEET_ID = "1fSUj5Ym2pzVX7eMACdre3311bza9OCOM";
+const SHEET_ID = "1_HoY0r1ipBtTazZeEJ_NI4R8h5C0JRWaW6AIEr6bUA4";
 const API_KEY = "AIzaSyCboItLw8poJtbUS5JY-1VzTutE3fpDn9A";
-const RANGE = "Projects!A1:AW";
+const RANGE = "'Characters'!A1:AW";
 
 // Create the API URL
+// const url =
+//   `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(RANGE)}?key=${API_KEY}`;
 const url =
-  `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(RANGE)}?key=${API_KEY}`;
+  `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(RANGE)}?key=${API_KEY}`;
+
+
+
 
 // Retrieve spreadsheet data
-async function loadProjects() {
+async function loadCharacters() {
   try {
     const response = await fetch(url);
 
@@ -19,38 +24,42 @@ async function loadProjects() {
 
     const data = await response.json();
 
+
+    const headers = data.values[0];
+
+    const characters = data.values.slice(1).map(row => {
+      return Object.fromEntries(
+        headers.map((header, index) => [
+          header,
+          row[index] || ""
+        ])
+      );
+    });
+
+
     // First row contains column headers
     const rows = data.values || [];
-    const projects = rows.slice(1);
+    console.log(rows)
 
-    // Display projects on website
-    const container = document.getElementById("projects-list");
+    console.log(characters)
+
+    // Display characters on website
+    const container = document.getElementById("characterTable");
 
     container.innerHTML = "";
 
-    projects.forEach(project => {
-      const [name, description, year] = project;
 
-      const card = document.createElement("div");
-      card.className = "project-card";
-
-      const heading = document.createElement("h3");
-      heading.textContent = name || "";
-
-      const paragraph = document.createElement("p");
-      paragraph.textContent = description || "";
-
-      const date = document.createElement("span");
-      date.textContent = year || "";
-
-      card.append(heading, paragraph, date);
-      container.appendChild(card);
+    characters.forEach(character => {
+      console.log(character["Character Name"]);
+      console.log(character["World"]);
     });
 
   } catch (error) {
-    console.error("Unable to load projects:", error);
+    console.error("Unable to load Character Data:", error);
+
   }
 }
 
+
 // Run when page loads
-document.addEventListener("DOMContentLoaded", loadProjects);
+document.addEventListener("DOMContentLoaded", loadCharacters);

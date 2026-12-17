@@ -1,0 +1,31 @@
+body {
+    font-family: Georgia, serif;
+    margin: 0;
+    background: #faf8f5;
+    color: #333;
+}
+
+nav {
+    padding: 25px;
+    text-align: center;
+}
+
+nav a {
+    margin: 15px;
+    color: #333;
+    text-decoration: none;
+}
+
+main {
+    max-width: 900px;
+    margin: 80px auto;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 48px;
+}
+
+
+
+
