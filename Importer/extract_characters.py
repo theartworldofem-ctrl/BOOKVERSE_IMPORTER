@@ -1,0 +1,140 @@
+
+import csv
+import requests
+from pathlib import Path
+from bs4 import BeautifulSoup
+
+BASE_DIR = Path(__file__).parent
+API_URL = "https://acourtofthornsandroses.fandom.com/api.php"
+
+INPUT_FILE = BASE_DIR / "acotar_preview.csv"
+OUTPUT_FILE = BASE_DIR / "acotar_character_details.csv"
+
+HEADERS = {
+    "User-Agent": "TheArtWorldOfEmCharacterImporter/1.0"
+}
+
+
+def get_article(title):
+    response = requests.get(
+        API_URL,
+        params={
+            "action": "parse",
+            "page": title,
+            "prop": "text",
+            "format": "json"
+        },
+        headers=HEADERS,
+        timeout=30
+    )
+
+    response.raise_for_status()
+    data = response.json()
+
+    if "error" in data:
+        print(f"Could not retrieve {title}: {data['error']['info']}")
+        return None
+
+    return data.get("parse", {}).get("text", {}).get("*", "")
+
+
+def clean_text(value):
+    soup = BeautifulSoup(value, "html.parser")
+
+    for element in soup.select(
+        "script, style, .pi-image, figure, .gallery, .wikia-gallery"
+    ):
+        element.decompose()
+
+    return " ".join(soup.stripped_strings)
+
+
+def extract_infobox(html):
+    soup = BeautifulSoup(html, "html.parser")
+    details = {}
+
+    infobox = soup.select_one(".portable-infobox")
+
+    if not infobox:
+        return details
+
+    for item in infobox.select(".pi-item.pi-data"):
+        label = item.select_one(".pi-data-label")
+        value = item.select_one(".pi-data-value")
+
+        if not label or not value:
+            continue
+
+        field = label.get_text(" ", strip=True)
+        field_value = value.get_text(" ", strip=True)
+
+        if not field_value:
+            continue
+
+        if any(word in field.lower() for word in [
+            "image", "portrait", "photo", "artwork"
+        ]):
+            continue
+
+        details[field] = field_value
+
+    return details
+
+
+def main():
+    if not INPUT_FILE.exists():
+        raise FileNotFoundError(
+            f"Missing preview file: {INPUT_FILE}"
+        )
+
+    with open(INPUT_FILE, encoding="utf-8-sig") as file:
+        characters = list(csv.DictReader(file))
+
+    output = []
+
+    for index, character in enumerate(characters, start=1):
+        name = character["Character Name"]
+
+        print(f"[{index}/{len(characters)}] Reading {name}")
+
+        html = get_article(name)
+
+        if not html:
+            continue
+
+        details = extract_infobox(html)
+
+        output.append({
+            "Character Name": name,
+            "Wiki URL": character["Wiki URL"],
+            "Infobox Fields": "; ".join(
+                f"{key}: {value}"
+                for key, value in details.items()
+            ),
+            "Article Text": clean_text(html)
+        })
+
+    if output:
+        headers = [
+            "Character Name",
+            "Wiki URL",
+            "Infobox Fields",
+            "Article Text"
+        ]
+
+        with open(
+            OUTPUT_FILE,
+            "w",
+            newline="",
+            encoding="utf-8-sig"
+        ) as file:
+            writer = csv.DictWriter(file, fieldnames=headers)
+            writer.writeheader()
+            writer.writerows(output)
+
+    print(f"\nFinished! Extracted {len(output)} articles.")
+    print(f"Saved to: {OUTPUT_FILE}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,133 @@
+
+import csv
+import re
+from pathlib import Path
+
+BASE_DIR = Path(__file__).parent
+
+INPUT_FILE = BASE_DIR / "acotar_character_details.csv"
+OUTPUT_FILE = BASE_DIR / "acotar_mapped_preview.csv"
+
+
+def parse_infobox(raw_text):
+    fields = {}
+
+    for item in raw_text.split(";"):
+        if ":" not in item:
+            continue
+
+        label, value = item.split(":", 1)
+
+        label = label.strip()
+        value = value.strip()
+
+        if label and value:
+            fields[label.lower()] = value
+
+    return fields
+
+
+def extract_mates(romances):
+    matches = re.findall(
+        r"([^;]+?)\s*\(\s*mate\s*\)",
+        romances,
+        flags=re.IGNORECASE
+    )
+
+    return "; ".join(name.strip() for name in matches)
+
+
+def map_character(character):
+    fields = parse_infobox(character.get("Infobox Fields", ""))
+
+    romances = fields.get("romances", "")
+
+    mapped = {
+        "Character Name": character.get("Character Name", ""),
+        "Aliases": fields.get("also known as", ""),
+        "Titles": fields.get("title(s)", ""),
+        "Species": fields.get("species", ""),
+        "Blood": fields.get("blood", ""),
+        "Powers": fields.get("powers", ""),
+        "Eye Color": fields.get("eye color", ""),
+        "Hair Color": fields.get("hair color", ""),
+        "Skin Color": fields.get("skin color", ""),
+        "Mate": extract_mates(romances),
+        "Relations": romances,
+        "Family": fields.get("family", ""),
+        "Book Appearances": fields.get("appearances", ""),
+        "Status": fields.get("status", ""),
+        "General Notes/Description": "",
+        "Trivia": "",
+        "Wiki URL": character.get("Wiki URL", "")
+    }
+
+    known_fields = {
+        "full name",
+        "also known as",
+        "title(s)",
+        "date of birth",
+        "age",
+        "species",
+        "blood",
+        "powers",
+        "home",
+        "status",
+        "gender",
+        "eye color",
+        "hair color",
+        "skin color",
+        "family",
+        "romances",
+        "appearances",
+        "graphic audio performed by"
+    }
+
+    unmapped = {
+        key: value
+        for key, value in fields.items()
+        if key not in known_fields
+    }
+
+    mapped["Other Infobox Information"] = "; ".join(
+        f"{key}: {value}"
+        for key, value in unmapped.items()
+    )
+
+    return mapped
+
+
+def main():
+    if not INPUT_FILE.exists():
+        raise FileNotFoundError(INPUT_FILE)
+
+    with open(INPUT_FILE, encoding="utf-8-sig") as file:
+        characters = list(csv.DictReader(file))
+
+    mapped_characters = [
+        map_character(character)
+        for character in characters
+    ]
+
+    if not mapped_characters:
+        print("No characters found.")
+        return
+
+    headers = list(mapped_characters[0].keys())
+
+    with open(
+        OUTPUT_FILE,
+        "w",
+        newline="",
+        encoding="utf-8-sig"
+    ) as file:
+        writer = csv.DictWriter(file, fieldnames=headers)
+        writer.writeheader()
+        writer.writerows(mapped_characters)
+
+    print(f"Mapped {len(mapped_characters)} characters.")
+    print(f"Preview saved to: {OUTPUT_FILE}")
+
+
+if __name__ == "__main__":
+    main()
