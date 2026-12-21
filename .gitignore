@@ -1,3 +1,2 @@
 # Ignore entire folders (include a trailing slash)
-Importer/credentials.json
-token.json
+ACOTAR Character Importer Credentials/
