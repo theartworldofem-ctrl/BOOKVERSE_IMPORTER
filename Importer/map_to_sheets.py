@@ -238,7 +238,7 @@ for character in wiki_characters:
 
 
             # check if google sheets match wiki imported csv fields
-            if normalize(csv_header) == normalize("Hair Color"):
+            if normalize(csv_header) == normalize("Powers"):
                             print(
                                 f"{name}: "
                                 f"Existing = {current_value} | "
