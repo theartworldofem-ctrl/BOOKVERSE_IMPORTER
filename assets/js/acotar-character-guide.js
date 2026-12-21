@@ -96,9 +96,23 @@ async function loadCharacters() {
 
         const csv = await response.text();
 
-        const characters = parseCSV(csv);
+        // const characters = parseCSV(csv);
+
+        // displayCharacters(characters);
+
+        const allCharacters = parseCSV(csv);
+
+        // Only include characters from Prythian
+        const characters = allCharacters.filter(character => {
+            return character["World"]
+                .toLowerCase()
+                .includes("prythian");
+        });
 
         displayCharacters(characters);
+
+        status.textContent =
+            `${characters.length} characters loaded.`;
 
         status.textContent =
             `${characters.length} characters loaded.`;
