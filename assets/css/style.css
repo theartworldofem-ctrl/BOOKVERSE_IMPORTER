@@ -27,5 +27,81 @@ h1 {
 }
 
 
+/* Character Guide */
+
+.character-guide-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+.character-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(190px, 1fr)
+    );
+    gap: 24px;
+}
+
+.character-card {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+    transition: box-shadow 0.2s ease;
+}
+
+.character-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+}
+
+.character-card-button {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: center;
+    color: inherit;
+    font: inherit;
+}
+
+.character-card-button img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+
+.character-card-button h2 {
+    font-size: 18px;
+    padding: 14px;
+    margin: 0;
+}
+
+.character-details {
+    padding: 16px;
+    border-top: 1px solid #ddd;
+}
+
+.character-details p {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.character-card.expanded {
+    border-color: #999;
+}
+
+@media (max-width: 500px) {
+    .character-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
 
 
