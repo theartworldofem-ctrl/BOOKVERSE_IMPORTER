@@ -63,7 +63,7 @@ def get_service():
             credentials.refresh(Request())
         else:
             flow = InstalledAppFlow.from_client_secrets_file(
-    str(BASE_DIR / "credentials.json"),
+    str(BASE_DIR /"Credentials"/"credentials.json"),
     SCOPES
                 )
             credentials = flow.run_local_server(port=0)

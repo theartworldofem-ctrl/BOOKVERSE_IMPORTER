@@ -35,7 +35,24 @@ def extract_mates(romances):
     )
 
     return "; ".join(name.strip() for name in matches)
+def normalize_multi_values(value):
+    if not value:
+        return ""
 
+    # Split on existing pipes or semicolons
+    values = re.split(r"[|;]", value)
+
+    # Remove extra whitespace and empty entries
+    values = [
+        item.strip()
+        for item in values
+        if item.strip()
+    ]
+
+    # Remove duplicates while preserving original order
+    unique_values = list(dict.fromkeys(values))
+
+    return " | ".join(unique_values)
 
 def map_character(character):
     fields = parse_infobox(character.get("Infobox Fields", ""))
@@ -48,14 +65,14 @@ def map_character(character):
         "Titles": fields.get("title(s)", ""),
         "Species": fields.get("species", ""),
         "Blood": fields.get("blood", ""),
-        "Powers": fields.get("powers", ""),
+        "Powers": normalize_multi_values(fields.get("powers", "")),
         "Eye Color": fields.get("eye color", ""),
         "Hair Color": fields.get("hair color", ""),
         "Skin Color": fields.get("skin color", ""),
         "Mate": extract_mates(romances),
         "Relations": romances,
         "Family": fields.get("family", ""),
-        "Book Appearances": fields.get("appearances", ""),
+        "Book Appearances": normalize_multi_values(fields.get("appearances", "")),
         "Status": fields.get("status", ""),
         "General Notes/Description": "",
         "Trivia": "",

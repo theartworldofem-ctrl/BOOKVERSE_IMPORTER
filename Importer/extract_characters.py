@@ -2,7 +2,7 @@
 import csv
 import requests
 from pathlib import Path
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 BASE_DIR = Path(__file__).parent
 API_URL = "https://acourtofthornsandroses.fandom.com/api.php"
@@ -66,18 +66,77 @@ def extract_infobox(html):
             continue
 
         field = label.get_text(" ", strip=True)
-        field_value = value.get_text(" ", strip=True)
+        field_lower = field.lower()
 
-        if not field_value:
-            continue
 
         if any(word in field.lower() for word in [
             "image", "portrait", "photo", "artwork"
         ]):
             continue
 
-        details[field] = field_value
+# Separate actual HTML list items
+        # Case 1: Values are arranged in HTML list items
 
+        list_items = value.select("li")
+
+        if list_items:
+            values = [
+                li.get_text(" ", strip=True)
+                for li in list_items
+                if li.get_text(" ", strip=True)
+            ]
+
+        else:
+            # Case 2: Values are separated by HTML line breaks
+            br_elements = value.find_all("br")
+
+            if br_elements:
+                values = []
+                current = []
+
+                for child in value.children:
+                    if isinstance(child, Tag) and child.name == "br":
+                        text = BeautifulSoup(
+                            "".join(str(part) for part in current),
+                            "html.parser"
+                        ).get_text(" ", strip=True)
+
+                        if text:
+                            values.append(text)
+
+                        current = []
+                    else:
+                        current.append(child)
+
+                text = BeautifulSoup(
+                    "".join(str(part) for part in current),
+                    "html.parser"
+                ).get_text(" ", strip=True)
+
+                if text:
+                    values.append(text)
+
+            else:
+                # Case 3: Values are in separate block elements
+                blocks = value.find_all(
+                    ["div", "p"],
+                    recursive=False
+                )
+
+                if len(blocks) > 1:
+                    values = [
+                        block.get_text(" ", strip=True)
+                        for block in blocks
+                        if block.get_text(" ", strip=True)
+                    ]
+                else:
+                    text = value.get_text(" ", strip=True)
+                    values = [text] if text else []
+
+        field_value = " | ".join(values)
+
+        if field_value:
+            details[field] = field_value
     return details
 
 

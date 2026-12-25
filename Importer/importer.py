@@ -1,3 +1,8 @@
+# connects to the fandom wiki api of your choice and downloads character data
+# outputs a .csv file
+# just obtains book appearances... i think? and character names? 
+# 
+
 
 import csv
 import requests
@@ -17,7 +22,7 @@ def get_acotar_characters():
     characters = []
     continuation = {}
 
-    print("Connecting to the ACOTAR wiki...")
+    print("Connecting to the FANDOM wiki...")
 
     while True:
         params = {
