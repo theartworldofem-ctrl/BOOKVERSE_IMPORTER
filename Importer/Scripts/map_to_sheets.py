@@ -86,7 +86,12 @@ def column_letter(number):
 
 
 def map_to_sheets(csv_file, SPREADSHEET_ID, SHEET_NAME, DRY_RUN, OVERWRITE_EXISTING):
-        
+    # Get the main Importer directory
+    BASE_DIR = Path(__file__).resolve().parent.parent
+
+    # Build file paths
+    csv_file = BASE_DIR / csv_file
+
     SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
     # OVERWRITE_EXISTING = True
 
@@ -133,7 +138,7 @@ def map_to_sheets(csv_file, SPREADSHEET_ID, SHEET_NAME, DRY_RUN, OVERWRITE_EXIST
     # CONNECT TO GOOGLE SHEETS
     # ---------------------------------
 
-    service = get_service()
+    service = get_service(SCOPES)
 
     result = service.spreadsheets().values().get(
         spreadsheetId=SPREADSHEET_ID,

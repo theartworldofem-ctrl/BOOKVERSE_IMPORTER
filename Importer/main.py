@@ -50,8 +50,8 @@ def main():
     map_characters(input_file=CONFIG["extracted_file"],output_file=CONFIG["map_characters_file"])
     # STEP 6: Map data to Google Sheets
     # map_to_sheets.py
-    print(CONFIG["Mapping Character Data to Google Sheets"])
-    map_to_sheets(CONFIG["map_to_sheets_file"], CONFIG["spreadsheet_id"], CONFIG["sheet_name"], CONFIG["dry_run"], CONFIG["overwrite_existing"])
+    print("Mapping Character Data to Google Sheets")
+    map_to_sheets(CONFIG["map_characters_file"], CONFIG["spreadsheet_id"], CONFIG["sheet_name"], CONFIG["dry_run"], CONFIG["overwrite_existing"])
 
     print("\nImporter process complete!")
 
