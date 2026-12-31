@@ -4,20 +4,20 @@ import requests
 from pathlib import Path
 from bs4 import BeautifulSoup, Tag
 
-BASE_DIR = Path(__file__).parent
-API_URL = "https://acourtofthornsandroses.fandom.com/api.php"
+# BASE_DIR = Path(__file__).parent
+# # API_URL = "https://acourtofthornsandroses.fandom.com/api.php"
 
-INPUT_FILE = BASE_DIR / "acotar_preview.csv"
-OUTPUT_FILE = BASE_DIR / "acotar_character_details.csv"
+# # INPUT_FILE = BASE_DIR / "acotar_preview.csv"
+# # OUTPUT_FILE = BASE_DIR / "acotar_character_details.csv"
 
 HEADERS = {
     "User-Agent": "TheArtWorldOfEmCharacterImporter/1.0"
 }
 
 
-def get_article(title):
+def get_article(api_url, title):
     response = requests.get(
-        API_URL,
+        api_url,
         params={
             "action": "parse",
             "page": title,
@@ -140,13 +140,21 @@ def extract_infobox(html):
     return details
 
 
-def main():
-    if not INPUT_FILE.exists():
+def extract_characters(input_file, output_file, api_url):
+
+    # Get the main Importer directory
+    BASE_DIR = Path(__file__).resolve().parent.parent
+
+    # Build file paths
+    input_file = BASE_DIR / input_file
+    output_file = BASE_DIR / output_file
+    
+    if not input_file.exists():
         raise FileNotFoundError(
-            f"Missing preview file: {INPUT_FILE}"
+            f"Missing preview file: {input_file}"
         )
 
-    with open(INPUT_FILE, encoding="utf-8-sig") as file:
+    with open(input_file, encoding="utf-8-sig") as file:
         characters = list(csv.DictReader(file))
 
     output = []
@@ -156,7 +164,7 @@ def main():
 
         print(f"[{index}/{len(characters)}] Reading {name}")
 
-        html = get_article(name)
+        html = get_article(api_url,name)
 
         if not html:
             continue
@@ -182,7 +190,7 @@ def main():
         ]
 
         with open(
-            OUTPUT_FILE,
+            output_file,
             "w",
             newline="",
             encoding="utf-8-sig"
@@ -192,8 +200,6 @@ def main():
             writer.writerows(output)
 
     print(f"\nFinished! Extracted {len(output)} articles.")
-    print(f"Saved to: {OUTPUT_FILE}")
+    print(f"Saved to: {output_file}")
 
 
-if __name__ == "__main__":
-    main()

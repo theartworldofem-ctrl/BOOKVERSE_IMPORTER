@@ -1,7 +1,6 @@
 # connects to the fandom wiki api of your choice and downloads character data
 # outputs a .csv file
 # just obtains book appearances... i think? and character names? 
-# 
 
 
 import csv
@@ -9,16 +8,17 @@ import requests
 from pathlib import Path
 from urllib.parse import quote
 
-API_URL = "https://acourtofthornsandroses.fandom.com/api.php"
+# API_URL = "https://acourtofthornsandroses.fandom.com/api.php"
 
-OUTPUT_FILE = Path(__file__).parent / "acotar_preview.csv"
+# OUTPUT_FILE = Path(__file__).parent / "acotar_preview.csv"
+
 
 HEADERS = {
     "User-Agent": "TheArtWorldOfEmCharacterImporter/1.0"
 }
 
 
-def get_acotar_characters():
+def get_characters(api_url, wiki_base_url, category):
     characters = []
     continuation = {}
 
@@ -40,7 +40,7 @@ def get_acotar_characters():
         }
 
         response = requests.get(
-            API_URL,
+            api_url,
             params=params,
             headers=HEADERS,
             timeout=30
@@ -62,8 +62,13 @@ def get_acotar_characters():
                 for category in page.get("categories", [])
             ]
 
+            # wiki_url = (
+            #     "https://acourtofthornsandroses.fandom.com/wiki/"
+            #     + quote(title.replace(" ", "_"), safe="()'")
+            # )
             wiki_url = (
-                "https://acourtofthornsandroses.fandom.com/wiki/"
+                wiki_base_url.rstrip("/")
+                + "/wiki/"
                 + quote(title.replace(" ", "_"), safe="()'")
             )
 
@@ -82,8 +87,7 @@ def get_acotar_characters():
 
     return characters
 
-
-def save_preview(characters):
+def save_preview(characters, output_file):
     if not characters:
         print("No pages were found.")
         return
@@ -95,9 +99,19 @@ def save_preview(characters):
         "Categories",
         "Article Introduction"
     ]
+    # Get the main Importer directory
+    BASE_DIR = Path(__file__).resolve().parent.parent
+
+    # Combine the base directory with the configured output path
+    output_file = BASE_DIR / output_file
+
+    # Create the output folder if it doesn't exist
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    print(f"Saving preview to: {output_file}")
 
     with open(
-        OUTPUT_FILE,
+        output_file,
         "w",
         newline="",
         encoding="utf-8-sig"
@@ -107,12 +121,12 @@ def save_preview(characters):
         writer.writerows(characters)
 
     print(f"\nFound {len(characters)} wiki pages.")
-    print(f"Preview saved to: {OUTPUT_FILE}")
+    print(f"Preview saved to: {output_file}")
 
 
 def main():
     try:
-        characters = get_acotar_characters()
+        characters = get_characters()
         save_preview(characters)
 
     except requests.RequestException as error:

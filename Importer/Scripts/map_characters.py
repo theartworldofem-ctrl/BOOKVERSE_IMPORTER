@@ -3,10 +3,10 @@ import csv
 import re
 from pathlib import Path
 
-BASE_DIR = Path(__file__).parent
+# BASE_DIR = Path(__file__).parent
 
-INPUT_FILE = BASE_DIR / "acotar_character_details.csv"
-OUTPUT_FILE = BASE_DIR / "acotar_mapped_preview.csv"
+# INPUT_FILE = BASE_DIR / "acotar_character_details.csv"
+# OUTPUT_FILE = BASE_DIR / "acotar_mapped_preview.csv"
 
 
 def parse_infobox(raw_text):
@@ -114,11 +114,18 @@ def map_character(character):
     return mapped
 
 
-def main():
-    if not INPUT_FILE.exists():
-        raise FileNotFoundError(INPUT_FILE)
+def map_characters(input_file, output_file):
+    # Get the main Importer directory
+    BASE_DIR = Path(__file__).resolve().parent.parent
 
-    with open(INPUT_FILE, encoding="utf-8-sig") as file:
+    # Build file paths
+    input_file = BASE_DIR / input_file
+    output_file = BASE_DIR / output_file
+
+    if not input_file.exists():
+        raise FileNotFoundError(input_file)
+
+    with open(input_file, encoding="utf-8-sig") as file:
         characters = list(csv.DictReader(file))
 
     mapped_characters = [
@@ -133,7 +140,7 @@ def main():
     headers = list(mapped_characters[0].keys())
 
     with open(
-        OUTPUT_FILE,
+        output_file,
         "w",
         newline="",
         encoding="utf-8-sig"
@@ -143,8 +150,4 @@ def main():
         writer.writerows(mapped_characters)
 
     print(f"Mapped {len(mapped_characters)} characters.")
-    print(f"Preview saved to: {OUTPUT_FILE}")
-
-
-if __name__ == "__main__":
-    main()
+    print(f"Preview saved to: {output_file}")

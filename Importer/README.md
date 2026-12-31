@@ -1,3 +1,19 @@
+
+
+Run python main.py crescent_city
+or 
+python main.py acotar
+etc.
+
+
+
+
+
+
+
+
+
+
 To run the character importer, start by running importer.py
 
 then run inspect_infobox.py to grab more info about the characters
@@ -16,8 +32,8 @@ the google sheet you are writing data to must be published from the google sheet
 
 importer.py -> acotar_preview.csv
 inspect_infobox.py -> acotar_preview.csv
-extract_characters.py -> acotar_character_details.csv (shows powers and book appearances separated by |)
-map_characters.py -> acotar_mapped_preview.csv
+extract_characters.py -> acotar_character_details.csv
+map_characters.py -> acotar_mapped_preview.csv  (shows powers and book appearances separated by |)
 map_to_sheets.py -> map_to_sheets.csv
 
 delete pre-existing .csv files before re-running.
