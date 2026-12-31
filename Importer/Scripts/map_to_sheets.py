@@ -93,13 +93,12 @@ def map_to_sheets(csv_file, SPREADSHEET_ID, SHEET_NAME, DRY_RUN, OVERWRITE_EXIST
     csv_file = BASE_DIR / csv_file
 
     SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
-    # OVERWRITE_EXISTING = True
 
     # These columns are never imported or changed.
     SKIP_COLUMNS = {
-        "Image",
-        "Image Link",
-        "Artwork Source"
+        # "Image",
+        # "Image Link",
+        # "Artwork Source"
     }
 
     # New columns to add if they don't exist.
@@ -337,8 +336,8 @@ def map_to_sheets(csv_file, SPREADSHEET_ID, SHEET_NAME, DRY_RUN, OVERWRITE_EXIST
     for column in new_headers[len(headers):]:
         print(f"- {column}")
 
-    print("\nImage columns will not be changed.")
-    print("Existing nonblank cells will be preserved.")
+    # print("\nImage columns will not be changed.")
+    # print("Existing nonblank cells will be preserved.")
 
     if DRY_RUN:
         print("\nPREVIEW ONLY: No spreadsheet changes made.")

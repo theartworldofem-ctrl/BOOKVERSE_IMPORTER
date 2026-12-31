@@ -32,7 +32,6 @@ CONFIG = {
     "preview_file": "output/CrescentCity/crescent_city_preview.csv",
     "extracted_file": "output/CrescentCity/crescent_city_extracted.csv",
     "map_characters_file": "output/CrescentCity/crescent_city_mappedchar.csv",
-    "map_to_sheets_file": "output/CrescentCity/crescent_city_map_to_sheets.csv",
 
     # IMPORT BEHAVIOR
     "dry_run": False,

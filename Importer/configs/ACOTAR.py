@@ -16,7 +16,7 @@ CONFIG = {
     # WIKI SETTINGS
     "wiki_name": "acotar",
     "api_url": "https://acourtofthornsandroses.fandom.com/api.php",
-    "character_category": "ACOTAR Characters",
+    "character_category": "Characters",
     "wiki_base_url":"https://acourtofthornsandroses.fandom.com",
 
     # EXTRACTION SETTINGS
@@ -25,11 +25,18 @@ CONFIG = {
 
     # GOOGLE SHEETS
     "spreadsheet_id": "1_HoY0r1ipBtTazZeEJ_NI4R8h5C0JRWaW6AIEr6bUA4",
-    "sheet_name": "Characters",
+    "sheet_name": "ACOTAR Characters",
 
     # OUTPUT
     "output_folder": "output/ACOTAR",
-    "output_file": "acotar_characters.csv",
+    "csv_filename": "acotar_characters.csv",
+
+     # OUTPUT
+        "output_folder": "output/ACOTAR",
+        "preview_file": "output/ACOTAR/acotar_preview.csv",
+        "extracted_file": "output/ACOTAR/acotar_preview_extracted.csv",
+        "map_characters_file": "output/ACOTAR/acotar_preview_mappedchar.csv",
+    
 
     # IMPORT BEHAVIOR
     "dry_run": True,

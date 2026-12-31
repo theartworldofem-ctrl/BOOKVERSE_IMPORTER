@@ -115,6 +115,7 @@ def map_character(character):
 
 
 def map_characters(input_file, output_file):
+
     # Get the main Importer directory
     BASE_DIR = Path(__file__).resolve().parent.parent
 

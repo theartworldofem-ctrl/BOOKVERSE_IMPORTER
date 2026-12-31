@@ -7,7 +7,7 @@ from Scripts.map_characters import map_characters
 from Scripts.map_to_sheets import map_to_sheets
 
 # CONFIGURATION
-from configs.CrescentCity import CONFIG
+from configs.ThroneOfGlass import CONFIG
 
 
 def main():
