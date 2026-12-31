@@ -1,13 +1,6 @@
-
 import csv
 import re
 from pathlib import Path
-
-# BASE_DIR = Path(__file__).parent
-
-# INPUT_FILE = BASE_DIR / "acotar_character_details.csv"
-# OUTPUT_FILE = BASE_DIR / "acotar_mapped_preview.csv"
-
 
 def parse_infobox(raw_text):
     fields = {}
@@ -76,7 +69,9 @@ def map_character(character):
         "Status": fields.get("status", ""),
         "General Notes/Description": "",
         "Trivia": "",
-        "Wiki URL": character.get("Wiki URL", "")
+        "Wiki URL": character.get("Wiki URL", ""),
+        "Image": character.get("Image", ""),
+    "Image Link": character.get("Image Link", "")
     }
 
     known_fields = {

@@ -13,7 +13,7 @@
 CONFIG = {
     # GENERAL
     "universe": "throne_of_glass",
-
+    "import_images": True,
     # WIKI SETTINGS
     "wiki_name": "Throne of Glass",
     "api_url": "https://throneofglass.fandom.com/api.php",
@@ -35,7 +35,7 @@ CONFIG = {
 
     # IMPORT BEHAVIOR
     "dry_run": True,
-    "overwrite_existing": False,
+    "overwrite_existing": True,
 
     
 }

@@ -67,11 +67,11 @@ def inspect_infobox(output_file, api_url):
                 label = item.get("data", {}).get("label", "")
                 value = item.get("data", {}).get("value", "")
 
-                # Ignore all image-related information
-                if any(word in label.lower() for word in [
-                    "image", "photo", "portrait", "artwork", "caption"
-                ]):
-                    continue
+                # # Ignore all image-related information
+                # if any(word in label.lower() for word in [
+                #     "image", "photo", "portrait", "artwork", "caption"
+                # ]):
+                    # continue
 
                 clean_value = BeautifulSoup(
                     str(value), "html.parser"

@@ -13,6 +13,7 @@
 CONFIG = {
     # GENERAL
     "universe": "crescent_city",
+    "import_images": True,
 
     # WIKI SETTINGS
     "wiki_name": "Crescent City",

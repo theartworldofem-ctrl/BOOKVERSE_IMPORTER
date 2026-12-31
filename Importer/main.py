@@ -43,7 +43,7 @@ def main():
     # STEP 4: Extract character data
     # extract_characters.py
     print("\nSTEP 3: Extracting character details...")
-    extract_characters(input_file=CONFIG["preview_file"],output_file=CONFIG["extracted_file"], api_url=CONFIG["api_url"])
+    extract_characters(input_file=CONFIG["preview_file"],output_file=CONFIG["extracted_file"], api_url=CONFIG["api_url"], import_images=CONFIG["import_images"])
 
     # STEP 5: Generate mapped CSV preview
     # map_characters.py

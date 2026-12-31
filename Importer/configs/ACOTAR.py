@@ -12,6 +12,7 @@
 CONFIG = {
     # GENERAL
     "universe": "acotar",
+    "import_images": True,
 
     # WIKI SETTINGS
     "wiki_name": "acotar",

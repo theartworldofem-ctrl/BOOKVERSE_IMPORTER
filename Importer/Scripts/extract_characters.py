@@ -3,7 +3,7 @@ import csv
 import requests
 from pathlib import Path
 from bs4 import BeautifulSoup, Tag
-
+from urllib.parse import urljoin, urlparse, unquote
 # BASE_DIR = Path(__file__).parent
 # # API_URL = "https://acourtofthornsandroses.fandom.com/api.php"
 
@@ -49,14 +49,38 @@ def clean_text(value):
     return " ".join(soup.stripped_strings)
 
 
-def extract_infobox(html):
+def extract_infobox(html, api_url, import_images):
     soup = BeautifulSoup(html, "html.parser")
     details = {}
+    image_filename = ""
+    image_url = ""
 
     infobox = soup.select_one(".portable-infobox")
 
+    
     if not infobox:
-        return details
+        return details, image_filename, image_url    # Extract the infobox image if enabled
+    if import_images:
+
+        # Extract the infobox image
+        image = infobox.select_one(".pi-image-thumbnail, .pi-image img")
+
+        if image:
+            image_url = (
+                image.get("src")
+                or image.get("data-src")
+                or image.get("data-original")
+            )
+
+            if image_url:
+                image_url = urljoin(
+                    api_url,
+                    image_url
+                )
+
+                image_filename = unquote(
+                    urlparse(image_url).path.split("/")[-1]
+                )
 
     for item in infobox.select(".pi-item.pi-data"):
         label = item.select_one(".pi-data-label")
@@ -67,14 +91,9 @@ def extract_infobox(html):
 
         field = label.get_text(" ", strip=True)
         field_lower = field.lower()
-
-
-        if any(word in field.lower() for word in [
-            "image", "portrait", "photo", "artwork"
-        ]):
-            continue
-
-# Separate actual HTML list items
+    
+    
+        # Separate actual HTML list items
         # Case 1: Values are arranged in HTML list items
 
         list_items = value.select("li")
@@ -137,10 +156,11 @@ def extract_infobox(html):
 
         if field_value:
             details[field] = field_value
-    return details
+
+    return details, image_filename, image_url
 
 
-def extract_characters(input_file, output_file, api_url):
+def extract_characters(input_file, output_file, api_url, import_images):
 
     # Get the main Importer directory
     BASE_DIR = Path(__file__).resolve().parent.parent
@@ -169,11 +189,16 @@ def extract_characters(input_file, output_file, api_url):
         if not html:
             continue
 
-        details = extract_infobox(html)
-
+        details, image, image_link = extract_infobox(
+            html,
+            api_url,
+            import_images
+        )
         output.append({
             "Character Name": name,
             "Wiki URL": character["Wiki URL"],
+            "Image": image,
+            "Image Link": image_link,
             "Infobox Fields": "; ".join(
                 f"{key}: {value}"
                 for key, value in details.items()
@@ -185,6 +210,8 @@ def extract_characters(input_file, output_file, api_url):
         headers = [
             "Character Name",
             "Wiki URL",
+            "Image",
+            "Image Link",
             "Infobox Fields",
             "Article Text"
         ]

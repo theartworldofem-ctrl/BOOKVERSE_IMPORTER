@@ -109,7 +109,10 @@ def map_to_sheets(csv_file, SPREADSHEET_ID, SHEET_NAME, DRY_RUN, OVERWRITE_EXIST
         "Wiki URL",
         "Book Appearances",
         "Status",
-        "Other Infobox Information"
+        "Other Infobox Information",
+        "Image",
+        "Image Link",
+        "Artwork Source"
     ]
      
     
