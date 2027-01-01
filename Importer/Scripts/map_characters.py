@@ -71,7 +71,9 @@ def map_character(character):
         "Trivia": "",
         "Wiki URL": character.get("Wiki URL", ""),
         "Image": character.get("Image", ""),
-    "Image Link": character.get("Image Link", "")
+        "Image Link": character.get("Image Link", ""),
+        "Artwork Source": character.get("Artwork Source", "")
+
     }
 
     known_fields = {

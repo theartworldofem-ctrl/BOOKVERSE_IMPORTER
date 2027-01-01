@@ -44,8 +44,14 @@ from pathlib import Path
 # GOOGLE AUTHENTICATION
 # ---------------------------------
 
-def get_service(SCOPES):
+def get_service():
+    SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
+    BASE_DIR = Path(__file__).resolve().parent.parent
+
+    print(BASE_DIR)
+    CREDENTIALS_FILE = BASE_DIR / "Credentials" / "credentials.json"
     credentials = None
+
 
     if os.path.exists("token.json"):
         credentials = Credentials.from_authorized_user_file(
@@ -56,10 +62,7 @@ def get_service(SCOPES):
         if credentials and credentials.expired and credentials.refresh_token:
             credentials.refresh(Request())
         else:
-            flow = InstalledAppFlow.from_client_secrets_file(
-    str(BASE_DIR /"Credentials"/"credentials.json"),
-    SCOPES
-                )
+            flow = InstalledAppFlow.from_client_secrets_file(str(CREDENTIALS_FILE),scopes=SCOPES)
             credentials = flow.run_local_server(port=0)
 
         with open("token.json", "w") as token:
@@ -92,7 +95,7 @@ def map_to_sheets(csv_file, SPREADSHEET_ID, SHEET_NAME, DRY_RUN, OVERWRITE_EXIST
     # Build file paths
     csv_file = BASE_DIR / csv_file
 
-    SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
+    # SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 
     # These columns are never imported or changed.
     SKIP_COLUMNS = {
@@ -140,7 +143,7 @@ def map_to_sheets(csv_file, SPREADSHEET_ID, SHEET_NAME, DRY_RUN, OVERWRITE_EXIST
     # CONNECT TO GOOGLE SHEETS
     # ---------------------------------
 
-    service = get_service(SCOPES)
+    service = get_service()
 
     result = service.spreadsheets().values().get(
         spreadsheetId=SPREADSHEET_ID,

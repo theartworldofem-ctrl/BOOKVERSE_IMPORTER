@@ -54,16 +54,24 @@ def extract_infobox(html, api_url, import_images):
     details = {}
     image_filename = ""
     image_url = ""
+    artwork_source = ""
 
     infobox = soup.select_one(".portable-infobox")
 
     
     if not infobox:
-        return details, image_filename, image_url    # Extract the infobox image if enabled
+        return details, image_filename, image_url, artwork_source   # Extract the infobox image if enabled
     if import_images:
 
         # Extract the infobox image
         image = infobox.select_one(".pi-image-thumbnail, .pi-image img")
+        # Extract the artwork credit/caption
+        caption = infobox.select_one(
+            ".pi-image-caption, .pi-caption, figcaption"
+        )
+
+        if caption:
+            artwork_source = caption.get_text(" ", strip=True)
 
         if image:
             image_url = (
@@ -157,7 +165,7 @@ def extract_infobox(html, api_url, import_images):
         if field_value:
             details[field] = field_value
 
-    return details, image_filename, image_url
+    return details, image_filename, image_url, artwork_source
 
 
 def extract_characters(input_file, output_file, api_url, import_images):
@@ -189,7 +197,7 @@ def extract_characters(input_file, output_file, api_url, import_images):
         if not html:
             continue
 
-        details, image, image_link = extract_infobox(
+        details, image, image_link, artwork_source = extract_infobox(
             html,
             api_url,
             import_images
@@ -199,6 +207,7 @@ def extract_characters(input_file, output_file, api_url, import_images):
             "Wiki URL": character["Wiki URL"],
             "Image": image,
             "Image Link": image_link,
+            "Artwork Source": artwork_source,
             "Infobox Fields": "; ".join(
                 f"{key}: {value}"
                 for key, value in details.items()
@@ -213,7 +222,8 @@ def extract_characters(input_file, output_file, api_url, import_images):
             "Image",
             "Image Link",
             "Infobox Fields",
-            "Article Text"
+            "Article Text",
+            "Artwork Source"
         ]
 
         with open(
