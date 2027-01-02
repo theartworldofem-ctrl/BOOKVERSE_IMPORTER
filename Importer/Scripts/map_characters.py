@@ -12,7 +12,8 @@ def parse_infobox(raw_text):
         label, value = item.split(":", 1)
 
         label = label.strip()
-        value = value.strip()
+        # Remove extra leading colons and whitespace
+        value = re.sub(r"^\s*:+\s*", "", value).strip()
 
         if label and value:
             fields[label.lower()] = value
@@ -72,7 +73,8 @@ def map_character(character):
         "Wiki URL": character.get("Wiki URL", ""),
         "Image": character.get("Image", ""),
         "Image Link": character.get("Image Link", ""),
-        "Artwork Source": character.get("Artwork Source", "")
+        "Artwork Source": character.get("Artwork Source", ""),
+        "Artwork Source Link": character.get("Artwork Source Link", "")
 
     }
 

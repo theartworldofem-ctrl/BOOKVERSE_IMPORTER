@@ -1,5 +1,6 @@
 
 import csv
+import re
 import requests
 from pathlib import Path
 from bs4 import BeautifulSoup, Tag
@@ -48,6 +49,12 @@ def clean_text(value):
 
     return " ".join(soup.stripped_strings)
 
+def clean_infobox_value(value):
+    if not value:
+        return ""
+
+    # Remove one or more leading colons and surrounding whitespace
+    return re.sub(r"^\s*:+\s*", "", value).strip()
 
 def extract_infobox(html, api_url, import_images):
     soup = BeautifulSoup(html, "html.parser")
@@ -55,12 +62,13 @@ def extract_infobox(html, api_url, import_images):
     image_filename = ""
     image_url = ""
     artwork_source = ""
+    artwork_source_link = ""
 
     infobox = soup.select_one(".portable-infobox")
 
     
     if not infobox:
-        return details, image_filename, image_url, artwork_source   # Extract the infobox image if enabled
+        return details, image_filename, image_url, artwork_source, artwork_source_link   # Extract the infobox image if enabled
     if import_images:
 
         # Extract the infobox image
@@ -70,25 +78,40 @@ def extract_infobox(html, api_url, import_images):
             ".pi-image-caption, .pi-caption, figcaption"
         )
 
+        # if caption:
+        #     artwork_source = caption.get_text(" ", strip=True)
+        # Extract artwork credit/caption
+        caption = infobox.select_one(
+            ".pi-image-caption, .pi-caption, figcaption"
+        )
+
         if caption:
             artwork_source = caption.get_text(" ", strip=True)
 
-        if image:
-            image_url = (
-                image.get("src")
-                or image.get("data-src")
-                or image.get("data-original")
-            )
+            # Extract the first link in the caption
+            source_link = caption.select_one("a[href]")
 
-            if image_url:
-                image_url = urljoin(
+            if source_link:
+                artwork_source_link = urljoin(
                     api_url,
-                    image_url
+                    source_link.get("href")
+                )
+            if image:
+                image_url = (
+                    image.get("src")
+                    or image.get("data-src")
+                    or image.get("data-original")
                 )
 
-                image_filename = unquote(
-                    urlparse(image_url).path.split("/")[-1]
-                )
+                if image_url:
+                    image_url = urljoin(
+                        api_url,
+                        image_url
+                    )
+
+                    image_filename = unquote(
+                        urlparse(image_url).path.split("/")[-1]
+                    )
 
     for item in infobox.select(".pi-item.pi-data"):
         label = item.select_one(".pi-data-label")
@@ -112,7 +135,6 @@ def extract_infobox(html, api_url, import_images):
                 for li in list_items
                 if li.get_text(" ", strip=True)
             ]
-
         else:
             # Case 2: Values are separated by HTML line breaks
             br_elements = value.find_all("br")
@@ -159,14 +181,21 @@ def extract_infobox(html, api_url, import_images):
                 else:
                     text = value.get_text(" ", strip=True)
                     values = [text] if text else []
-
+        # Clean up extra leading colons from infobox values
+        # values = [
+        #     value.strip().lstrip(":").strip()
+        #     for value in values
+        # ]
+        values = [
+            clean_infobox_value(value)
+            for value in values
+        ]
         field_value = " | ".join(values)
 
         if field_value:
             details[field] = field_value
 
-    return details, image_filename, image_url, artwork_source
-
+    return details, image_filename, image_url, artwork_source, artwork_source_link
 
 def extract_characters(input_file, output_file, api_url, import_images):
 
@@ -197,7 +226,7 @@ def extract_characters(input_file, output_file, api_url, import_images):
         if not html:
             continue
 
-        details, image, image_link, artwork_source = extract_infobox(
+        details, image, image_link, artwork_source, artwork_source_link = extract_infobox(
             html,
             api_url,
             import_images
@@ -208,6 +237,7 @@ def extract_characters(input_file, output_file, api_url, import_images):
             "Image": image,
             "Image Link": image_link,
             "Artwork Source": artwork_source,
+            "Artwork Source Link": artwork_source_link,
             "Infobox Fields": "; ".join(
                 f"{key}: {value}"
                 for key, value in details.items()
@@ -221,9 +251,10 @@ def extract_characters(input_file, output_file, api_url, import_images):
             "Wiki URL",
             "Image",
             "Image Link",
+            "Artwork Source",
+            "Artwork Source Link",
             "Infobox Fields",
-            "Article Text",
-            "Artwork Source"
+            "Article Text"
         ]
 
         with open(
